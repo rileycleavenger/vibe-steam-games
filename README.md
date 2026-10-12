@@ -2,17 +2,24 @@
 
 A Claude Code plugin for **vibe-coding small games you can actually release on Steam**.
 
-It commits to one stack, so you never have to choose one:
+It commits to two fixed stacks, chosen by one question: **does the game need online multiplayer with dedicated servers or anti-cheat?**
 
-> **Godot 4.7 + typed GDScript + GodotSteam**, with Blender (official MCP) only for asset cleanup and animation, shipped through SteamPipe.
+| | Skill | Stack |
+|---|---|---|
+| No (single-player, co-op ≤ 4) | `vibe-steam-game` | **Godot 4.7 + typed GDScript + GodotSteam**, Blender MCP for assets, SteamPipe |
+| Yes (team shooter, battle royale, PvP) | `vibe-steam-game-unreal` | **Unreal 5.8 from source + Lyra + server-authoritative C++ + Epic's Unreal MCP plugin**, EOS / Easy Anti-Cheat, dedicated Linux servers, SteamPipe |
 
-**Why Godot over Unreal or Unity:** every Godot scene, resource and script is plain text, and the engine runs headless from the command line. Claude can read and write the whole project, verify its own work (parse check, GUT tests, a boot run, screenshots) in seconds, and every change is a reviewable, revertible git diff. Field reports from Unreal and Unity show that live editor bridges succeed at tool calls while leaving the game wrong, binary assets can't be reviewed, and each round-trip takes 5–15 minutes. The full reasoning and sources are in [`skills/vibe-steam-game/examples.md`](skills/vibe-steam-game/examples.md).
+**Why Godot by default:** every Godot scene, resource and script is plain text, and the engine runs headless from the command line. Claude can read and write the whole project, verify its own work (parse check, GUT tests, a boot run, screenshots) in seconds, and every change is a reviewable, revertible git diff. Field reports from Unreal and Unity show that live editor bridges succeed at tool calls while leaving the game wrong, binary assets can't be reviewed, and each round-trip takes 5–15 minutes. The full reasoning and sources are in [`skills/vibe-steam-game/examples.md`](skills/vibe-steam-game/examples.md). **Why Unreal for multiplayer:** replication, movement prediction, dedicated servers, Lyra and free EOS anti-cheat are worth the slower loop; the Unreal skill limits the cost by keeping rules in text C++ and tuning in CSV.
 
 ## What's inside
 ```
 .claude-plugin/          plugin + marketplace manifests
 agents/
   playtest-reviewer.md   read-only reviewer: "the agent that builds never approves"
+skills/vibe-steam-game-unreal/
+  SKILL.md               multiplayer workflow: Lyra + Game Feature plugin, C++ rules, multi-client PIE
+  references/            unreal-multiplayer.md (RPC/replication traps), unreal-ship-steam.md
+  templates/             CLAUDE.md, .gitignore, .gitattributes (LFS + locking)
 skills/vibe-steam-game/
   SKILL.md               the workflow: rules, phases, build loop, verification
   examples.md            field reports, research and worked prompts, with sources
@@ -45,6 +52,8 @@ In an empty folder, start Claude Code and say something like:
 The skill takes it from there. It writes a one-page GDD with you, bootstraps the project from the templates, then builds one system at a time (greybox → core loop → rules → content → feel → art → shell → Steam → release). Each step is verified and reviewed before you play it and commit.
 
 **Model and effort:** use Opus 5.5 (`/model opus`). Medium effort is the default for the build loop. Switch to `/effort high` for planning the GDD and architecture, or for one stubborn bug, then switch back down.
+
+The Unreal skill hasn't been run against a real UE 5.8 project (there's no Windows editor here). Its commands follow Epic's documented tools, so check them on your first project and record fixes in that project's `docs/LESSONS.md`.
 
 ## What's been verified
 The templates were run against **Godot 4.7.1** + GUT on Linux:

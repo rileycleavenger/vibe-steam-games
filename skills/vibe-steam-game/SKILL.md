@@ -1,6 +1,6 @@
 ---
 name: vibe-steam-game
-description: Build, test and ship a small commercial game to Steam by "vibe coding" with Claude Code, using one fixed stack — Godot 4.7 + typed GDScript + GodotSteam, with Blender (via MCP) only for asset prep. Use when the user wants to start a new game, add a feature or system to a Godot game, fix gameplay bugs, prepare art/audio assets, integrate Steamworks (achievements, cloud saves, overlay, Deck), export builds, or prepare a Steam store page and release. Triggers on "make a game", "vibe code a game", "Godot", "Steam release", "Steamworks", "Steam Deck", "game jam to Steam", "greybox", "playtest".
+description: Build, test and ship a small commercial game to Steam by "vibe coding" with Claude Code, using one fixed stack — Godot 4.7 + typed GDScript + GodotSteam, with Blender (via MCP) only for asset prep. Use when the user wants to start a new game, add a feature or system to a Godot game, fix gameplay bugs, prepare art/audio assets, integrate Steamworks (achievements, cloud saves, overlay, Deck), export builds, or prepare a Steam store page and release. Triggers on "make a game", "vibe code a game", "Godot", "Steam release", "Steamworks", "Steam Deck", "game jam to Steam", "greybox", "playtest". For online multiplayer with dedicated servers or anti-cheat (shooters, battle royales), use vibe-steam-game-unreal instead.
 ---
 
 # Vibe-coding a Steam game (Godot 4.7 + GDScript + GodotSteam)
@@ -21,6 +21,8 @@ Read `examples.md` once at the start of a new project for the reasoning behind t
 | 2D assets | Asset packs / your own art, Aseprite or LibreSprite → PNG sheets | |
 | Audio | sfxr/jsfxr-style generators, licensed packs, Audacity | |
 | Ship | Godot export (Windows + Linux first) → **SteamPipe** (`steamcmd`) | Linux build runs natively on Steam Deck. |
+
+**Scope of this skill:** single-player, local co-op and small (≤ 4) peer-to-peer co-op. For competitive online multiplayer, dedicated servers or anti-cheat, switch to the `vibe-steam-game-unreal` skill.
 
 Not chosen, and why (tell the user if they ask): **Unreal 5.8** has the best official MCP but its Blueprints/levels are binary `.uasset`/`.umap` (no diff, no review, edits not always undoable), 5–15 min per request, tens of GB install, and a 5% royalty over $1M. **Unity 6**'s official MCP is beta and subscription-gated. Both make *you* depend on a live editor bridge to see the project; Godot lets you work directly on files and verify from the CLI, which is what makes vibe coding reliable.
 
