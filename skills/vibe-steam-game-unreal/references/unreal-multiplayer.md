@@ -43,6 +43,13 @@ Check these before writing any networked code. Most "it works in single player" 
 - Lyra is organised around **Experiences** (`ULyraExperienceDefinition`) and **Game Feature plugins**. Add your mode as a new Experience in your Game Feature plugin, and add abilities, input and UI through Game Feature actions instead of editing core Lyra classes.
 - Weapons and abilities are **GAS** (Gameplay Ability System): new weapons are new ability sets and equipment definitions. Pattern-match an existing Lyra weapon (the pistol or rifle) before writing new code.
 - Lyra uses CommonUI. New screens belong in a UI layer (`UCommonActivatableWidget`) pushed through the Lyra UI manager.
+- **No-asset integration** (good when the human has little editor time):
+  - A C++ `ALyraGameMode` subclass can add your components (in `InitGameState`, `PostLogin` and `FinishRestartPlayer`), choose spawns, block respawns (`ControllerCanRestart` covers bots too) and rebalance teams (`SetGenericTeamId`). That avoids editing the Experience.
+  - Gameplay effects can be built in code (`NewObject<UGameplayEffect>` with instant `Modifiers`).
+  - Set the map's World Settings GameMode override from an editor Python script.
+- **Calling Lyra from your own module:** several Lyra classes (e.g. `ULyraQuickBarComponent`) aren't exported, so they fail to link. Add `LYRAGAME_API` to them and log the edit.
+- **Plain-file data** (CSVs read with std I/O): stage them with `DirectoriesToAlwaysStageAsNonUFS`, because UFS puts them in the pak.
+- **Before any UI exists**, add `FAutoConsoleCommandWithWorldAndArgs` test commands that call the same Server RPCs the UI will call, plus a `UDebugDrawService` text overlay. That makes the whole loop playable in PIE on day one.
 
 ## Testing patterns
 - Plain-C++ logic gets `IMPLEMENT_SIMPLE_AUTOMATION_TEST` with names like `<Game>.Economy.Bank.NoNegative`. Copy the test flags from an existing test in your engine version, because flag names have changed across 5.x releases.
