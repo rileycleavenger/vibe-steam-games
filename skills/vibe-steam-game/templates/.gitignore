@@ -1,0 +1,17 @@
+# Godot cache and export credentials
+.godot/
+*.translation
+export_credentials.cfg
+
+# Build output and debug captures
+build/
+shots/
+
+# Dev-only Steam file (never ship it)
+steam_appid.txt
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.blend1
+*.blend2

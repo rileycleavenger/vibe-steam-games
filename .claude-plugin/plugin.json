@@ -1,0 +1,10 @@
+{
+  "name": "vibe-steam-games",
+  "version": "0.1.0",
+  "description": "Vibe-code small commercial games and ship them on Steam with one stack: Godot 4.7 + typed GDScript + GodotSteam, Blender MCP for assets. Includes a build/verify loop skill, Godot 4 gotchas, Steam release guide, project templates and a read-only playtest reviewer agent.",
+  "author": {
+    "name": "Riley Cleavenger"
+  },
+  "license": "MIT",
+  "keywords": ["godot", "gamedev", "steam", "steamworks", "vibe-coding", "gdscript", "blender"]
+}

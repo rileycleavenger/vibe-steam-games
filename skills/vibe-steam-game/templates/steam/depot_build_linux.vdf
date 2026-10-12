@@ -1,0 +1,12 @@
+"DepotBuild"
+{
+	"DepotID" "1000002"
+	"ContentRoot" "../build/linux/"
+	"FileMapping"
+	{
+		"LocalPath" "*"
+		"DepotPath" "."
+		"Recursive" "1"
+	}
+	"FileExclusion" "steam_appid.txt"
+}

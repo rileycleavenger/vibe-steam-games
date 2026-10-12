@@ -1,0 +1,16 @@
+{
+  "name": "vibe-steam-games",
+  "owner": {
+    "name": "Riley Cleavenger"
+  },
+  "metadata": {
+    "description": "Skills for vibe-coding games and shipping them on Steam."
+  },
+  "plugins": [
+    {
+      "name": "vibe-steam-games",
+      "source": "./",
+      "description": "Vibe-code games with Godot 4.7 + GDScript + GodotSteam and ship them on Steam."
+    }
+  ]
+}
