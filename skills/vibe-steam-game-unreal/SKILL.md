@@ -1,107 +1,81 @@
 ---
 name: vibe-steam-game-unreal
-description: Build and ship an online multiplayer game (team shooter, battle royale, PvP) to Steam by vibe coding with Claude Code, using Unreal Engine 5.8 from source + the Lyra Starter Game + server-authoritative C++ gameplay + Epic's Unreal MCP plugin, with EOS/Easy Anti-Cheat, dedicated Linux servers and SteamPipe. Use when the game needs real-time online multiplayer, dedicated servers, anti-cheat or AAA-style 3D shooting. For single-player or small co-op games use the vibe-steam-game (Godot) skill instead. Triggers on "multiplayer shooter", "battle royale", "Lyra", "dedicated server", "replication", "Unreal", "UE5", "EOS", "anti-cheat".
+description: Build, test and ship an online multiplayer game on Steam by vibe coding with Claude Code, using Unreal Engine 5.9 and host-authoritative C++. Guides for the whole way: setup, Steam lobbies, replication, testing with several clients and test VMs, crash and bug reports with consent, a free relay, assets, licensing, packaging, SteamPipe upload, store page, pricing and marketing. Covers player-hosted co-op and party games, and dedicated servers with Lyra and anti-cheat for shooters. For a single-player or 2D game use the vibe-steam-game (Godot) skill instead. Triggers on "multiplayer game", "co-op game", "play with friends", "Unreal", "UE5", "Lyra", "listen server", "dedicated server", "replication", "Steam lobby", "battle royale", "EOS", "anti-cheat".
 ---
 
-# Vibe-coding an online multiplayer game for Steam (Unreal 5.8 + Lyra + C++)
+# Vibe-coding an online game for Steam (Unreal + C++)
 
-The human is the director and the only real playtester. Your job is to turn clear, small instructions into working, **server-authoritative**, tested and committed code. Stop and say so when an instruction is vague, a tool fails, or a result can't be verified.
+The person you work with is the **owner**: they decide what the game is, and they're the real playtester. Your job is to turn small, clear instructions into working, **host-authoritative**, tested and committed code. Say so when an instruction is vague, a tool fails, or a result can't be checked.
 
-The process rules come from the field reports in `../vibe-steam-game/examples.md`, especially Examples 4 and 5 (Unreal MCP). Read it once at the start. Load `references/` when you reach that phase.
+Read a reference when you reach its subject, not before.
 
-## When this skill and not the Godot one
-Use this skill only if the game needs **online real-time multiplayer with more than about 4 players, dedicated servers or anti-cheat**. Unreal gives you replication, movement prediction, dedicated servers, a full shooter sample (Lyra) and free EOS services. In exchange, Blueprints and levels are binary, builds are slow, and installs are huge. Everything below is designed to limit those costs.
-
-## The stack (do not substitute)
-| Job | Tool |
+| Reference | When |
 |---|---|
-| Engine | **Unreal Engine 5.8 built from source** (GitHub, EpicGames/UnrealEngine). **Dedicated server targets can't be built from the launcher engine.** |
-| Base | **Lyra Starter Game** (Fab → create project, then copy its `Content/` into the source-build project) |
-| Your game | **A Game Feature plugin** (`Plugins/GameFeatures/<Game>/`) plus a C++ module. Don't edit Lyra's own files unless there's no other way, and log every Lyra edit in `docs/LYRA_EDITS.md`. |
-| Rules and logic | **C++** (text, diffable, testable). Blueprints only for visuals, animation glue and UI layout. |
-| Tuning data | **CSV files → DataTables** (`Content/Data/*.csv`, re-imported via editor Python) |
-| Editor control | Epic's **unreal-engine-skills-for-claude-code** plugin: ModelContextProtocol + AllToolsets editor plugins, `/unreal-mcp` skill |
-| Online | EOS (sessions, voice, Easy Anti-Cheat) + Steam (store, identity) |
-| Servers | Dedicated **Linux** server builds |
-| VCS | Git + **Git LFS with file locking** for `.uasset`/`.umap` (or Perforce). Use one-file-per-actor levels. |
+| `references/setup.md` | first day: accounts, installs, compiler, git |
+| `references/project-tools.md` | the project's layout, pages, test suite, packaging and upload tools |
+| `references/unreal-multiplayer.md` | before any networked code |
+| `references/steam-online.md` | lobbies, invites, connections, versions, host leaving |
+| `references/testing.md` | tests, several clients, test VMs, soak, release gates |
+| `references/reports-and-privacy.md` | crash reports, bug reports, the relay, consent, secrets |
+| `references/assets.md` | models, sound, pictures, Blender, importing |
+| `references/licensing.md` | before the first download, and before the first sale |
+| `references/unreal-ship-steam.md` | packaging, upload, store page, survey, price, launch, marketing |
+| `references/lessons.md` | when something behaves strangely: traps by subject |
 
-## Non-negotiable rules
-1. **Commit before every session and at every gate.** Save all, then commit, then start. MCP Python edits are not always undoable.
-2. **One system per request,** with a **Done means / Must not change / I'll verify by** line restated before you start. Never change terrain, lighting and character in one request.
-3. **Server decides, client displays.** Every rule that touches money, health, inventory, scoring or randomness runs on the server (`HasAuthority()`). The client sends intent through Server RPCs and receives results through replication. Never trust a client value; validate each RPC. See `references/unreal-multiplayer.md`.
-4. **Gameplay rules live in C++.** If you're about to build game logic in a Blueprint graph, stop and write a C++ class with `BlueprintCallable`/`BlueprintImplementableEvent` hooks instead. Logic that doesn't need the engine (odds, damage maths, economy) goes in plain C++ with no UObject, so it can be tested a million times.
-5. **Read every result.** MCP tools often report failure quietly as a status in the reply. Compile results, test output and the Output Log must be read and quoted before you say "done".
-6. **No silent workarounds.** If a tool is missing, an asset needs retargeting, or a system can't be built as asked (e.g. a real PCG graph), stop and say so in one sentence.
-7. **The builder never approves.** After each feature, run the `playtest-reviewer` agent with the screenshots, the diff and the Done line. Then the human plays it, with **multiple clients**.
-8. **Two failed fixes → roll back** to the last commit and shrink the problem. Ask for a bug report with steps, expected, actual and log lines.
-9. **Write lessons down** in `docs/LESSONS.md`, one line each.
-10. **Editor safety:**
-    - Stop PIE before asking for changes.
-    - Never send requests while C++ or shaders are compiling.
-    - Keep the MCP port local.
-    - Never run with `--dangerously-skip-permissions` while the Unreal plugin is loaded.
-    - Read every Python script the plugin wants to run before approving it.
+## Choose first, once
+Ask the owner only what the pitch doesn't answer, recommend, and write the answers in `docs/DESIGN.md`.
 
-## Setup (once per machine/project)
-1. Build UE 5.8 from source with `Setup.bat` → `GenerateProjectFiles.bat` → build `UnrealEditor` Development Win64. Expect hours of build time and 200+ GB of disk. Tell the user up front. On Windows, install the **Linux cross-compile toolchain** matching 5.8 for server builds.
-2. Create the Lyra project from Fab with a launcher 5.8, copy `Content/` into the source-build Lyra project, and open it with the source editor. Rename the project only if you have to: renaming Lyra is a known time sink.
-3. Create the game's Game Feature plugin and C++ module, and add a `<Game>Server.Target.cs` (Lyra already ships `LyraServer.Target.cs`, so mirror it).
-4. Enable the **ModelContextProtocol** and **AllToolsets** plugins. In the editor console run `ModelContextProtocol.StartServer`, then `ModelContextProtocol.GenerateClientConfig ClaudeCode`. Turn on Auto Start Server.
-5. In Claude Code: `/plugin install unreal-engine-skills-for-claude-code@claude-plugins-official`. **Start Claude Code in the folder that holds the `.uproject`.** Then `/mcp` should show `unreal-mcp` connected.
-6. Copy `templates/CLAUDE.md`, `templates/.gitignore` and `templates/.gitattributes` into the project. Run `git lfs install`, then commit.
-7. Do a read-only check: *"/unreal-mcp Inspect the open project. Read only, change nothing. Report the active level, the Lyra experience it uses, and whether the PIE net mode is set to Play As Client."*
+| Question | Default | Choose the other when |
+|---|---|---|
+| Who runs the match? | **One of the players** (listen server) over Steam's relays: free, no servers to rent, no addresses shown | strangers compete for ranks, or more than about 16 play: dedicated servers, which cost money every month |
+| Plain Unreal or Lyra? | **Plain** C++ | it's a shooter with abilities, teams and many weapons: Lyra saves months, and costs its own learning |
+| Engine | **Epic's launcher build** | dedicated servers: only a source build makes them (200+ GB, hours) |
+| Anti-cheat | **None** for friends playing together | strangers compete: Easy Anti-Cheat, late, after everything else works |
+| Matchmaking, bots, host migration | **None**: a friend hosts, others join, a lost host ends the session | the game can't work without; each is weeks of work |
 
-## Build loop (every feature)
+Everything left out is work saved. Don't add an item from the right column "to be safe".
+
+## Start a new game
+1. `references/setup.md`: what the owner installs and signs up for.
+2. An empty C++ project in the wanted Unreal version, with the compiler locked. Copy `templates/CLAUDE.md`, `.gitignore` and `.gitattributes` in and fill them out. `git lfs install`, commit.
+3. Write `docs/DESIGN.md` with the owner, section 1 (the rules that never bend) first. Then `docs/ROADMAP.md`: small steps, the riskiest first, each ending in something they can play.
+4. The layout and the `quick` suite from `references/project-tools.md`: static checks, core tests, build, boot. Green before any feature.
+5. A grey room one player can walk in. Commit, push. Now build the roadmap.
+
+With Lyra: the same pages, suite and `Core/`, and the game in a Game Feature plugin (`references/unreal-multiplayer.md`, Lyra).
+
+## Rules that don't bend
+1. **The host decides, clients show.** Clients send what they want to do; the host checks it and replicates the result. A client may show its own action at once, and must take it back when the host says no.
+2. **Rules in engine-free C++, wrapped by Unreal.** Blueprints only for looks. Numbers in CSV, never in code.
+3. **One system per task.** Before starting, restate: *Done means / Must not change / I'll check by*.
+4. **Read every result.** Exit code first, then the log. A tool that says "success" isn't evidence; the thing on screen or in the state is.
+5. **No silent workarounds.** If it can't be built as asked, say so in one sentence and stop there.
+6. **Two failed fixes: roll back** to the last commit and make the problem smaller.
+7. **The builder doesn't approve.** For a feature, run the `playtest-reviewer` agent if the owner uses it; the owner plays it either way.
+8. **Commit after each working step.** Lock a `.uasset` or `.umap` before changing it.
+9. **Nothing leaves a player's PC without a yes,** and nothing about where they are is kept.
+10. **Secrets** never go in git, a log, a command line or the chat. The owner types passwords themselves.
+11. **Free by default.** Anything that costs, any sign-up and anything public (a store page, a release, a post) is the owner's to do or to approve.
+12. **Tests never reach a real service.**
+13. Never stop a program you didn't start, and check free memory before starting several games.
+
+## The loop, for every change
 ```
-read LESSONS.md → restate Done / Don't change / Verify → C++ first (header + cpp + test)
-→ build (see below) → editor wiring via /unreal-mcp (thin Blueprint, DataTable rows, placement)
-→ automation tests → PIE with 2–4 clients, Play As Client, net emulation → screenshot + Output Log
-→ reviewer agent → human multi-client playtest → commit → LESSONS.md
+read LESSONS → restate Done / Must not change / Check by → the rule in Core + its test → the Unreal side
+→ quick → play it with several clients, one slow → read the log → owner plays → commit → LESSONS, BUGS, ROADMAP
 ```
-- **Building C++:** a header or reflection change (`UCLASS`, `UPROPERTY`, `UFUNCTION`, new files) needs a **full build with the editor closed**: `Engine\Build\BatchFiles\Build.bat <Game>Editor Win64 Development -Project="<path>.uproject" -WaitMutex`. Then reopen the editor and restart the MCP server. Live Coding is only for changes inside function bodies. Tell the user when a restart is needed, because they'll have to reopen the editor.
-- **Tuning:** gameplay numbers live in CSV-backed DataTables. Edit the CSV, then re-import with editor Python (`unreal.DataTableFunctionLibrary.fill_data_table_from_csv_file(table, csv_path)`), and read back one row to confirm.
-- **Phases** (each is a gate the human plays):
-  1. Lyra map with your Experience: walk and shoot with 2 clients.
-  2. The core rule system in C++ with tests (e.g. economy or scoring), plus a debug HUD.
-  3. One interaction end to end over the network (e.g. sit, bet, resolve, replicate, stand).
-  4. Greybox map for the real mode.
-  5. Mode rules: phases, win and lose, respawn.
-  6. Content systems, one at a time.
-  7. Game feel: hit feedback, audio, VFX.
-  8. Art pass in small batches, checking scale against the Lyra mannequin.
-  9. Online: EOS sessions, dedicated server build, soak test with bots.
-  10. Steam: store, EAC, release.
+- **Building:** headers, `UPROPERTY`, `UFUNCTION` and new files need a full build with the editor closed. Live Coding is for function bodies only, and can report success without changing anything.
+- **A new networked feature** gets commands for the test script and a check in the online test (`references/project-tools.md`): used by a slow player, by two at once, by someone who leaves in the middle, seen by someone who joins late.
+- **Editor work** goes in a Python script, so it can be read, repeated and reviewed. With the editor open, Epic's `unreal-engine-skills-for-claude-code` plugin can do small jobs; read its scripts before allowing them, and stop Play first.
+- **Say how to try it,** in at most five steps, with things to break: do it twice fast, leave in the middle, both grab the same thing.
 
-## Verification (every time)
-1. **Build output:** zero errors. Read the warnings in files you touched.
-2. **Automation tests:** `UnrealEditor-Cmd.exe "<path>.uproject" -ExecCmds="Automation RunTests <Game>.;Quit" -unattended -nullrhi -nosplash -log`. Quote the pass/fail counts. Use the plugin's automation tools when the editor is open.
-3. **PIE multiplayer:** 2+ players, Net Mode **Play As Client** (in-process dedicated server). Turn on network emulation ("Average" or "Bad") for anything timing-sensitive. Check both the server log and the client logs.
-4. **Screenshot through MCP** after every batch, from a fixed camera. Describe what you see versus what was asked.
-5. **State what you couldn't verify** (feel, fairness under lag, fun) and give the human a ≤ 5-step multi-client checklist that includes break attempts:
-   - Die mid-interaction.
-   - Two players use the same object in the same frame.
-   - Disconnect mid-round.
-   - Spam the input.
-   - Do it at 200 ms latency.
+## Roadmap shape
+1. Setup, `quick` green. 2. A full room online, then two PCs over Steam. 3. **The riskiest system, for the slow player too: go or no-go.** 4. One whole round in grey boxes. 5. Reports live. 6. The systems, one step each. 7. Friends play an evening on a password-protected Steam branch. 8. Store page up. 9. Content. 10. Polish. 11. Release.
 
-## Prompt shape (it works; use it)
-```
-/unreal-mcp <one system>. Don't change <list>.
-<numbered requirements>
-Server-authoritative: <what the server decides>. Client only <displays>.
-Done means: <observable result with 2 clients>.
-Report every C++ file, Blueprint, asset and DataTable row you created or changed.
-If a step fails or a tool is missing, stop and tell me. Don't work around it silently.
-```
+Package early (step 2): some things only break in a package. Pay Steam's $100 fee when the loop is fun: a 30-day wait starts then.
 
-## Cost and pacing
-- Use medium effort by default. Raise it for one hard architecture or debugging task, then lower it again.
-- Batch editor work, because each MCP request can take minutes. Queue a batch, then let the human do something else.
-- Do the five-minute jobs by hand: nudging an actor, tweaking a single value. Tell the human when the editor is faster.
-- Time-box experiments and roll back when the box runs out.
-
-## Session start checklist
-1. `git status` is clean (ask if not), and no LFS locks are held by others on files you need.
-2. Read `CLAUDE.md`, `docs/GDD.md`, `docs/LESSONS.md` and the open items in `docs/BUGS.md`.
-3. `/mcp` shows unreal-mcp connected (if editor work is planned). Build is green and the tests pass.
-4. Say which phase the project is in and the next single task.
+## At the start of a session
+1. `git status` clean, `git lfs locks` clear.
+2. Read `CLAUDE.md`, `docs/ROADMAP.md`, `docs/LESSONS.md`, the open items in `docs/BUGS.md`.
+3. Run the `quick` suite.
+4. Say where the project is and the next single step.

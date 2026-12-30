@@ -3,27 +3,36 @@ Binaries/
 DerivedDataCache/
 Intermediate/
 Saved/
-Build/*/
-!Build/*.ini
 Plugins/**/Binaries/
 Plugins/**/Intermediate/
 *.sln
+*.slnx
 *.suo
-*.opensdf
-*.sdf
-*.VC.db
-*.VC.opendb
 .vs/
 .vscode/
 .idea/
 
-# Packaged builds
+# Build output and packages
+build/
 Packaged/
-Archive/
 
 # Dev-only Steam file
 steam_appid.txt
 
-# OS
+# Secrets never go in git (they live outside the repo: docs/SERVICES.md)
+*token*.txt
+*secret*.txt
+*.pfx
+*.key
+
+# Python, OS
+__pycache__/
 .DS_Store
 Thumbs.db
+
+# Made for a package, and tools downloaded beside their scripts
+Source/**/BuildInfo.h
+steamcmd/
+node_modules/
+.wrangler/
+.dev.vars

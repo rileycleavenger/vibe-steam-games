@@ -1,7 +1,7 @@
 {
   "name": "vibe-steam-games",
-  "version": "0.2.0",
-  "description": "Vibe-code games and ship them on Steam. Two fixed stacks: Godot 4.7 + typed GDScript + GodotSteam for single-player/co-op, and Unreal 5.8 (source) + Lyra + server-authoritative C++ + Epic's Unreal MCP for online multiplayer. Includes build/verify loop skills, references, tested templates and a read-only playtest reviewer agent.",
+  "version": "0.3.0",
+  "description": "Vibe-code games and ship them on Steam. Two fixed stacks: Godot 4.7 + typed GDScript + GodotSteam for single-player, and Unreal 5.9 + host-authoritative C++ for games played together online, with guides from setup to marketing: Steam lobbies, multi-client tests, crash and bug reports with consent, a free relay, SteamPipe upload, test VMs. Plus a read-only playtest reviewer agent.",
   "author": {
     "name": "Riley Cleavenger"
   },
@@ -16,6 +16,8 @@
     "blender",
     "unreal",
     "lyra",
-    "multiplayer"
+    "multiplayer",
+    "co-op",
+    "testing"
   ]
 }

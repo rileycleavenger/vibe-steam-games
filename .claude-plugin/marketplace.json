@@ -10,7 +10,7 @@
     {
       "name": "vibe-steam-games",
       "source": "./",
-      "description": "Vibe-code games with Godot 4.7 + GDScript + GodotSteam and ship them on Steam."
+      "description": "Vibe-code games and ship them on Steam: Godot 4.7 for single-player, Unreal 5.9 for games played together online."
     }
   ]
 }
