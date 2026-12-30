@@ -1,0 +1,16 @@
+// Steam runs this once on a player's PC, before the first launch, as administrator. package.py copies it into the package
+// with the app id filled in. Each step has its own HasRunKey, or Steam takes one as the other's. With Easy Anti-Cheat, add
+// its installer here the same way (references/online.md).
+"InstallScript"
+{
+	"Run Process"
+	{
+		"VC++ x64 runtime"
+		{
+			"HasRunKey"	"HKEY_LOCAL_MACHINE\\Software\\Valve\\Steam\\Apps\\<APP_ID>\\VCRedist"
+			"Process 1"	"%INSTALLDIR%\\Prerequisites\\vc_redist.x64.exe"
+			"Command 1"	"/install /quiet /norestart"
+			"NoCleanUp"	"1"
+		}
+	}
+}

@@ -1,23 +1,10 @@
 {
   "name": "vibe-steam-games",
-  "version": "0.3.0",
-  "description": "Vibe-code games and ship them on Steam. Two fixed stacks: Godot 4.7 + typed GDScript + GodotSteam for single-player, and Unreal 5.9 + host-authoritative C++ for games played together online, with guides from setup to marketing: Steam lobbies, multi-client tests, crash and bug reports with consent, a free relay, SteamPipe upload, test VMs. Plus a read-only playtest reviewer agent.",
+  "version": "1.0.0",
+  "description": "Start your next Steam game on one proven stack, run by AI agents: Unreal C++, Blender by script, player-hosted online play over Steam, a Cloudflare relay for bug reports and metrics, Sentry, Azure DevOps with LFS, and a tiered test suite. One skill with a scaffold, working templates and the lessons of a finished game, plus a read-only playtest reviewer agent.",
   "author": {
     "name": "Riley Cleavenger"
   },
   "license": "MIT",
-  "keywords": [
-    "godot",
-    "gamedev",
-    "steam",
-    "steamworks",
-    "vibe-coding",
-    "gdscript",
-    "blender",
-    "unreal",
-    "lyra",
-    "multiplayer",
-    "co-op",
-    "testing"
-  ]
+  "keywords": ["gamedev", "steam", "steamworks", "unreal", "lyra", "multiplayer", "co-op", "blender", "cloudflare", "sentry", "azure-devops", "testing", "vibe-coding"]
 }

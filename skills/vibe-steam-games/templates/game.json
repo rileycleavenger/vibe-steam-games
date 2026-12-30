@@ -1,0 +1,15 @@
+{
+  "name": "{{NAME}}",
+  "id": "{{GAME}}",
+  "slug": "{{SLUG}}",
+  "unreal": "5.9",
+  "msvc": "14.50.35717",
+  "uproject": "{{GAME}}.uproject",
+  "game_target": "{{GAME}}",
+  "editor_target": "{{GAME}}Editor",
+  "test_map": "/Game/Maps/L_Test",
+  "steam_app_id": 480,
+  "sentry_org": "",
+  "sentry_project": "",
+  "secrets_dir": "~/Documents/{{GAME}}-Secrets"
+}

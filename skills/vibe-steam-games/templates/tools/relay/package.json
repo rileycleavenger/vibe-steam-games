@@ -1,0 +1,12 @@
+{
+  "name": "{{SLUG}}-relay",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test_relay.mjs",
+    "deploy": "node deploy.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "4.149.0"
+  }
+}
