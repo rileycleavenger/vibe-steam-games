@@ -1,0 +1,18 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "{{UNREAL}}",
+	"Category": "",
+	"Description": "{{NAME}}",
+	"Modules": [
+		{ "Name": "{{GAME}}", "Type": "Runtime", "LoadingPhase": "Default" }
+	],
+	"Plugins": [
+		{ "Name": "OnlineSubsystemSteam", "Enabled": true, "PlatformAllowList": [ "Win64" ] },
+		{ "Name": "SteamSockets", "Enabled": true, "PlatformAllowList": [ "Win64" ] },
+		{ "Name": "PythonScriptPlugin", "Enabled": true, "TargetAllowList": [ "Editor" ] },
+		{ "Name": "EditorScriptingUtilities", "Enabled": true, "TargetAllowList": [ "Editor" ] },
+		{ "Name": "ModelContextProtocol", "Enabled": true, "Optional": true, "TargetAllowList": [ "Editor" ] },
+		{ "Name": "AllToolsets", "Enabled": true, "Optional": true, "TargetAllowList": [ "Editor" ] },
+		{ "Name": "AndroidFileServer", "Enabled": false }
+	]
+}

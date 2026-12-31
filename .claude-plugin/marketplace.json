@@ -4,13 +4,13 @@
     "name": "Riley Cleavenger"
   },
   "metadata": {
-    "description": "Skills for vibe-coding games and shipping them on Steam."
+    "description": "A starting kit for making games with AI agents and shipping them on Steam."
   },
   "plugins": [
     {
       "name": "vibe-steam-games",
       "source": "./",
-      "description": "Vibe-code games and ship them on Steam: Godot 4.7 for single-player, Unreal 5.9 for games played together online."
+      "description": "Start, build, test and ship a new Steam game on one stack: Unreal, Blender, Steam, Cloudflare, Sentry, Azure DevOps."
     }
   ]
 }

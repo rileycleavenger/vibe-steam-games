@@ -1,0 +1,24 @@
+name = "{{SLUG}}-relay"
+main = "src/index.js"
+compatibility_date = "2026-10-01"
+workers_dev = true
+
+# Nothing secret here: SALT, ADO_TOKEN, SENTRY_DSN and STEAM_WEB_API_KEY go in with `npx wrangler secret put`.
+# STEAM_APP_ID is passed by deploy.mjs from game.json, once it isn't the test app.
+[vars]
+ADO_ORG = "FILL_IN_ADO_ORG"
+ADO_PROJECT = "FILL_IN_ADO_PROJECT"
+WORK_ITEM_TYPE = "Bug"
+CRASH_SAMPLE_RATE = "1"
+REPORTS_PER_SENDER = "5"
+REPORTS_PER_DAY = "300"
+SESSIONS_PER_SENDER = "50"
+SESSIONS_PER_DAY = "20000"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "{{SLUG}}-relay"
+database_id = "FILL_IN_D1_ID"
+
+[triggers]
+crons = ["17 4 * * *"]
